@@ -9,6 +9,8 @@ Instellingen komen uit omgevingsvariabelen (in GitHub: Settings > Secrets):
   OPRUIM_MAP   naam van de map voor opgeruimde mails (standaard "Opgeruimd")
 
 Met "python -m mail_agent chat-id" toont het programma de chat-id's die je bot kent.
+Met "python -m mail_agent agenda" zet het afspraken uit je schoolmail in je iCloud-agenda
+(zie mail_agent/agenda.py; AGENDA_PROEFMODUS "ja" is de standaard, APPLE_ID en SCHOOL_DOMEIN optioneel).
 Met "python -m mail_agent overzicht 365" bundelt het de belangrijke mails van het afgelopen jaar
 (alleen lezen, er wordt niets verplaatst).
 """
@@ -116,6 +118,15 @@ def main(argv):
         ("Gmail", "gmail", _env("GMAIL_ADRES"), _env("GMAIL_APP_WACHTWOORD")),
         ("iCloud", "icloud", _env("ICLOUD_ADRES"), _env("ICLOUD_APP_WACHTWOORD")),
     ]
+    if argv[1:2] == ["agenda"]:
+        from . import agenda
+        agenda_proef = _env("AGENDA_PROEFMODUS", "ja").lower() not in ("nee", "no", "false", "0", "uit")
+        schoon = [(n, s, a, w.replace(" ", "")) for n, s, a, w in accounts]
+        apple_id = _env("APPLE_ID") or _env("ICLOUD_ADRES")
+        if agenda.main(schoon, apple_id, token, chat_id, agenda_proef, int(_env("AGENDA_DAGEN_TERUG", "14") or 14)):
+            sys.exit(1)
+        return
+
     if argv[1:2] == ["overzicht"]:
         from . import overzicht
         dagen_terug = int(argv[2]) if len(argv) > 2 and argv[2].strip() else 365
