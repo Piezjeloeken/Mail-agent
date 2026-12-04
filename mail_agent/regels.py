@@ -42,3 +42,17 @@ RECLAME_WOORDEN = [
     "black friday", "cyber monday", "nieuwsbrief", "newsletter", "gratis verzending",
     "alleen vandaag", "laatste kans", "exclusief voor jou", "webinar",
 ]
+
+# Bevestigingen van betalingen, bestellingen en leveringen: niet belangrijk, worden opgeruimd.
+BEVESTIGING_WOORDEN = [
+    "bestelling", "bestelbevestiging", "orderbevestiging", "bestelnummer", "ordernummer",
+    "je order", "uw order", "your order", "order confirmation", "order confirmed",
+    "bedankt voor je aankoop", "bedankt voor uw aankoop", "bedankt voor je bestelling",
+    "bedankt voor uw bestelling", "thank you for your order", "thanks for your order",
+    "betaalbevestiging", "betalingsbevestiging", "betaling ontvangen", "betaling geslaagd",
+    "bedankt voor je betaling", "bedankt voor uw betaling", "payment received",
+    "payment confirmation", "receipt", "ontvangstbewijs", "aankoopbewijs",
+    "verzonden", "verzendbevestiging", "onderweg", "geleverd", "bezorgd", "levering",
+    "leveringsbevestiging", "pakket", "pakje", "zending", "track & trace", "track and trace",
+    "shipped", "has shipped", "out for delivery", "delivered", "delivery",
+]

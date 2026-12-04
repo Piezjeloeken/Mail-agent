@@ -34,6 +34,7 @@ def _patroon(woorden):
 _FACTUUR = _patroon(regels.FACTUUR_WOORDEN)
 _BETAALD = _patroon(regels.AL_BETAALD_WOORDEN)
 _RECLAME = _patroon(regels.RECLAME_WOORDEN)
+_BEVESTIGING = _patroon(regels.BEVESTIGING_WOORDEN)
 _NIET_BETAALD = re.compile(r"(?<!\w)(nog niet betaald|niet betaald|onbetaald)(?!\w)")
 # Belgische gestructureerde mededeling: +++123/4567/89012+++ of ***...***
 _OGM = re.compile(r"(\+\+\+|\*\*\*)\s*\d{3}\s*/\s*\d{4}\s*/\s*\d{5}\s*(\+\+\+|\*\*\*)")
@@ -114,8 +115,14 @@ def beslis(mail: Mail) -> Besluit:
         return Besluit(OPRUIMEN, "afzender staat op de lijst 'altijd opruimen'")
 
     score, f_redenen = factuur_score(mail)
+    bevestiging = _BEVESTIGING and _BEVESTIGING.search(mail.onderwerp.lower())
+    if bevestiging:
+        score -= 2  # bv. "Factuur van je bestelling": meestal al betaald bij het bestellen
     if score >= 3:
         return Besluit(FACTUUR, ", ".join(f_redenen))
+
+    if bevestiging:
+        return Besluit(OPRUIMEN, f"bevestiging van betaling, bestelling of levering ('{bevestiging.group(0)}')")
 
     m_redenen = is_massamail(mail)
     if m_redenen:

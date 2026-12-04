@@ -52,3 +52,30 @@ def test_altijd_belangrijk_lijst(monkeypatch):
     monkeypatch.setattr(regels, "ALTIJD_BELANGRIJK", ["@school.be"])
     m = mail("Nieuwsbrief", "info", van="School <info@school.be>", headers={"list-unsubscribe": "<x>"})
     assert beslis(m).soort == BELANGRIJK
+
+
+def test_bestelbevestiging_wordt_opgeruimd():
+    m = mail("Bedankt voor je bestelling #12345", "Totaal €59,99. Betaald met Bancontact.",
+             van="Coolblue <service@coolblue.be>")
+    assert beslis(m).soort == OPRUIMEN
+
+
+def test_leveringsbevestiging_wordt_opgeruimd():
+    assert beslis(mail("Je pakket is onderweg", "Track & trace: ...", van="bpost <info@bpost.be>")).soort == OPRUIMEN
+
+
+def test_betaalbevestiging_wordt_opgeruimd():
+    m = mail("Betaalbevestiging", "We ontvingen je betaling van €12,00 op BE68 5390 0754 7034.",
+             van="Mollie <receipts@mollie.com>")
+    assert beslis(m).soort == OPRUIMEN
+
+
+def test_factuur_bij_bestelling_al_betaald_wordt_opgeruimd():
+    m = mail("Factuur bij je bestelling 4471", "Bedrag: €23,50", van="Bol <factuur@bol.com>")
+    assert beslis(m).soort == OPRUIMEN
+
+
+def test_echte_herinnering_blijft_factuur_ook_met_ordernummer():
+    m = mail("Betalingsherinnering ordernummer 881", "Nog niet betaald: €80 op BE68 5390 0754 7034, "
+             "mededeling +++090/9337/55493+++", van="Webshop <boekhouding@webshop.be>")
+    assert beslis(m).soort == FACTUUR
