@@ -26,7 +26,7 @@ class NepImap:
         }
         self.calls = []
 
-    def select(self, naam):
+    def select(self, naam, readonly=False):
         return "OK", [b"2"]
 
     def create(self, naam):
@@ -62,3 +62,12 @@ def test_lees_inbox_en_opruimen():
     mailbox.opruimen(conn, [12], "Opgeruimd")
     assert ("STORE", "12", "+FLAGS", r"(\Seen)") in conn.calls
     assert ("MOVE", "12", "Opgeruimd") in conn.calls
+
+
+def test_archiefmappen():
+    class C:
+        def list(self):
+            return "OK", [b'(\\HasNoChildren) "/" "INBOX"',
+                          b'(\\All \\HasNoChildren) "/" "[Gmail]/All Mail"',
+                          b'(\\HasNoChildren \\Archive) "/" "Archive"']
+    assert mailbox.archiefmappen(C()) == ['"[Gmail]/All Mail"', '"Archive"']

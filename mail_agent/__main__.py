@@ -9,6 +9,8 @@ Instellingen komen uit omgevingsvariabelen (in GitHub: Settings > Secrets):
   OPRUIM_MAP   naam van de map voor opgeruimde mails (standaard "Opgeruimd")
 
 Met "python -m mail_agent chat-id" toont het programma de chat-id's die je bot kent.
+Met "python -m mail_agent overzicht 365" bundelt het de belangrijke mails van het afgelopen jaar
+(alleen lezen, er wordt niets verplaatst).
 """
 
 import datetime as dt
@@ -114,6 +116,14 @@ def main(argv):
         ("Gmail", "gmail", _env("GMAIL_ADRES"), _env("GMAIL_APP_WACHTWOORD")),
         ("iCloud", "icloud", _env("ICLOUD_ADRES"), _env("ICLOUD_APP_WACHTWOORD")),
     ]
+    if argv[1:2] == ["overzicht"]:
+        from . import overzicht
+        dagen_terug = int(argv[2]) if len(argv) > 2 and argv[2].strip() else 365
+        schoon = [(n, s, a, w.replace(" ", "")) for n, s, a, w in accounts]
+        if overzicht.main(schoon, token, chat_id, dagen_terug):
+            sys.exit(1)
+        return
+
     staat = _laad_staat()
     fouten = 0
     for naam, soort, adres, wachtwoord in accounts:

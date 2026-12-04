@@ -104,9 +104,22 @@ class Item:
         self.datum = datum
 
 
-def lees_inbox(conn, soort, dagen):
-    """Geeft de mails van de laatste `dagen` dagen in de inbox terug."""
-    _ok(conn.select("INBOX"), "INBOX openen")
+def archiefmappen(conn):
+    """Mappen met oude mail: Gmail 'Alle berichten' (\\All) of de iCloud-map Archive."""
+    typ, data = conn.list()
+    mappen = []
+    for regel in data or []:
+        if not isinstance(regel, bytes):
+            continue
+        m = re.match(rb'\(([^)]*)\) "?[^"]*"? (.+)$', regel)
+        if m and (b"\\All" in m.group(1) or b"\\Archive" in m.group(1)):
+            mappen.append(m.group(2).decode().strip())
+    return mappen
+
+
+def lees_inbox(conn, soort, dagen, map_naam="INBOX", alleen_lezen=False, max_bytes=MAX_BYTES):
+    """Geeft de mails van de laatste `dagen` dagen in `map_naam` terug."""
+    _ok(conn.select(map_naam, readonly=alleen_lezen), f"{map_naam} openen")
     sinds = dt.date.today() - dt.timedelta(days=dagen)
     maanden = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     imap_datum = f"{sinds.day:02d}-{maanden[sinds.month - 1]}-{sinds.year}"  # IMAP wil Engelse maanden
@@ -116,7 +129,7 @@ def lees_inbox(conn, soort, dagen):
     items = []
     for i in range(0, len(uids), 25):
         reeks = ",".join(str(u) for u in uids[i:i + 25])
-        data = _ok(conn.uid("FETCH", reeks, f"(UID FLAGS BODY.PEEK[]<0.{MAX_BYTES}>)"), "ophalen")
+        data = _ok(conn.uid("FETCH", reeks, f"(UID FLAGS BODY.PEEK[]<0.{max_bytes}>)"), "ophalen")
         for deel in data:
             if not isinstance(deel, tuple):
                 continue
