@@ -30,6 +30,26 @@ welke mails het zou opruimen. Als dat klopt, zet je in GitHub onder
 **Chat-id vinden:** stuur je bot `/start` in Telegram, ga dan naar het tabblad *Actions*, kies
 *Telegram chat-id zoeken* en klik *Run workflow*. In het verslag van die run staat je chat-id.
 
+## Schoolagenda
+
+Bij elke run kijkt het programma eerst naar je **schoolmail** (die je vanuit Outlook naar Gmail
+doorstuurt) en zet het afspraken in een aparte iCloud-agenda **School**:
+
+- **Agenda-uitnodigingen** (bv. Teams-lessen) worden letterlijk overgenomen; annuleringen worden geschrapt.
+- In **gewone tekst** zoekt het naar een datum met een woord als *toets, examen, deadline, indienen*
+  (lijst in [`mail_agent/agenda_regels.py`](mail_agent/agenda_regels.py)).
+
+Instellen (*Settings → Secrets and variables → Actions*):
+
+| Soort | Naam | Inhoud |
+|---|---|---|
+| Variable | `SCHOOL_DOMEIN` | het deel na de @ van je schoolmailadres, bv. `mijnschool.be` |
+| Variable | `AGENDA_PROEFMODUS` | `nee` om echt in je agenda te schrijven (standaard proef) |
+| Secret (optioneel) | `APPLE_ID` | alleen nodig als je Apple ID een ander adres is dan `ICLOUD_ADRES` |
+
+De agenda gebruikt hetzelfde app-specifieke wachtwoord als iCloud-mail (`ICLOUD_APP_WACHTWOORD`).
+In proefmodus komt er niets in je agenda: je krijgt via Telegram wat er zou bijkomen.
+
 ## Hoe werkt het
 
 - `.github/workflows/mail-agent.yml` draait om 8u, 12u, 17u en 21u (Belgische wintertijd).

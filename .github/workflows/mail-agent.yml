@@ -23,6 +23,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Schoolagenda bijwerken
+        continue-on-error: true
+        env:
+          GMAIL_ADRES: ${{ secrets.GMAIL_ADRES }}
+          GMAIL_APP_WACHTWOORD: ${{ secrets.GMAIL_APP_WACHTWOORD }}
+          ICLOUD_ADRES: ${{ secrets.ICLOUD_ADRES }}
+          ICLOUD_APP_WACHTWOORD: ${{ secrets.ICLOUD_APP_WACHTWOORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SCHOOL_DOMEIN: ${{ vars.SCHOOL_DOMEIN }}
+          AGENDA_PROEFMODUS: ${{ vars.AGENDA_PROEFMODUS || 'ja' }}
+        run: python -m mail_agent agenda
       - name: Mails sorteren
         env:
           GMAIL_ADRES: ${{ secrets.GMAIL_ADRES }}
@@ -39,7 +52,7 @@ jobs:
         run: |
           git config user.name "mail-agent"
           git config user.email "mail-agent@users.noreply.github.com"
-          git add state/gezien.json || exit 0
+          git add state/gezien.json state/agenda.json 2>/dev/null || git add state/gezien.json || exit 0
           git diff --cached --quiet && exit 0
-          git commit -m "Bijhouden welke mails al bekeken zijn"
+          git commit -m "Bijhouden welke mails en afspraken al bekeken zijn"
           git push
