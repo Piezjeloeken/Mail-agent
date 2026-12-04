@@ -7,6 +7,7 @@ Alles is hoofdletter-ongevoelig.
 # Mails waarin een van deze domeinen voorkomt, worden als schoolmail behandeld.
 # Je kan dit ook instellen met de GitHub-variabele SCHOOL_DOMEIN (meerdere: met komma's).
 SCHOOL_DOMEINEN = [
+    "hogent.be",
 ]
 
 # Naam van de iCloud-agenda waarin alles komt. Bestaat ze nog niet, dan wordt ze aangemaakt.
